@@ -30,7 +30,23 @@ engine.continueReading(); // or advance the implicit "keep reading" affordance
 
 Chapters are Markdown with YAML frontmatter. Scenes are `# Heading {#anchor}` blocks. Directives: `@set`, `@if/@elseif/@else/@endif`, `@goto`, `@once`, `@keepsake "..."`, `@echo`, `@flow`. Choices: `- [Label](#target) @set ...`. State is namespaced (`affinity.*`, `memory.*`, `echo.*` route to dedicated stores; everything else lands in a generic vars bag).
 
-Full spec, including save/load semantics and the event contract: see [`ENGINE_SPEC.md`](https://github.com/brosing/the-boy-who-collected-silence/blob/main/docs/ENGINE_SPEC.md) in the game repo this engine was extracted from.
+Save/load semantics and the event contract are summarized in the next section; the authoritative definitions are the doc comments in `src/types.ts` and `src/engine.ts`.
+
+## Save/load & the event contract
+
+The engine emits five named events (subscribe with `engine.on(name, listener)`; each returns an unsubscribe function):
+
+| Event | Payload |
+| --- | --- |
+| `sceneEntered` | The `RenderedScene` just entered — text with directives stripped and `{{...}}` interpolated, visible choices, `canContinue`/chapter-end/story-end flags |
+| `choiceSelected` | `{ sceneId, choice }` — the picked `RenderedChoice` |
+| `keepsakeUnlocked` | `{ id, title }` — first-time collection only (deduped) |
+| `chapterCompleted` | `{ chapterId }` |
+| `storyCompleted` | The final `RenderedScene` |
+
+`engine.save()` returns a `SaveData` snapshot: current position (`chapterId`, `sceneId`), the full story state (`vars`, `affinity`, `memories`, `echoChoices`, `keepsakes` + titles, `solvedPuzzles`, `readingFlow`, `completedChapters`), the scene `history`, and the ids of `@once` choices already used. Pass it back via `engine.load(save)` or `new GameEngine(story, { resumeFrom: save })`.
+
+Replay safety: saves serialize the state *as it was when the reader entered the current scene* (`stateAtEntry`), not the live post-body state — so resuming replays the scene's directives exactly once total and never double-applies non-idempotent effects like `@flow ±1`. See the `stateAtEntry` field doc in `src/engine.ts` for the full rationale. Persistence itself (where the save blob lives, versioning, migrations) is the host app's responsibility.
 
 ## Strengths
 
@@ -92,7 +108,7 @@ None of these require abandoning the current architecture — the parser/AST/eve
 
 ## Development
 
-This package is consumed as workspace source (`src/`) by its host app during development — no build step required there. `pnpm build` (plain `tsc`) only matters for producing the `dist/` that gets published to npm.
+This package ships raw TypeScript: `main`/`types`/`exports` point at `src/index.ts`, so consumers can pull it straight from git (e.g. `"md-rpg": "github:brosing/md-rpg#<commit>"` in `package.json`) and transpile it themselves — in Next.js that means adding `transpilePackages: ["md-rpg"]`. No build step is needed to consume it from git. `pnpm build` (plain `tsc`) only matters for producing the `dist/` that `publishConfig` points npm consumers at when the package is published.
 
 ```bash
 pnpm test    # node:test, via tsx

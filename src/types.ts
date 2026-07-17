@@ -2,9 +2,9 @@
  * md-rpg v2 — Headless story engine for linear-first interactive fiction.
  *
  * v2 is a deliberate pivot from v1's ChoiceScript-style branching model
- * toward the model described in GAME_DESIGN.md / NARRATIVE_DESIGN.md /
- * PRODUCTION_GUIDELINES.md: a mostly-linear novel where player agency comes
- * from tone, memory, and relationships rather than branching plot.
+ * toward the design of the game it was built for: a mostly-linear novel
+ * where player agency comes from tone, memory, and relationships rather
+ * than branching plot.
  *
  * What changed from v1, and why:
  *
@@ -26,9 +26,9 @@
  *   directives and by an optional `reportSkip()` call from the
  *   presentation layer — the engine never measures wall-clock time itself,
  *   which keeps it deterministic and free of any UI/timing knowledge.
- * - The event bus grows from 2 events ("change"/"ended") to the named
- *   events ENGINE_SPEC.md asks for (sceneEntered, choiceSelected,
- *   keepsakeUnlocked, chapterCompleted, storyCompleted).
+ * - The event bus grows from 2 events ("change"/"ended") to the engine's
+ *   named event contract (sceneEntered, choiceSelected, keepsakeUnlocked,
+ *   chapterCompleted, storyCompleted).
  *
  * What did NOT change: the scene-body directive syntax (`@set`, `@if /
  * @elseif / @else / @endif`, `- [Label](#target)`, `@once`, `@goto`) and
@@ -167,11 +167,11 @@ export interface Story {
 
 /**
  * Everything about "where the player is and what they've done." This is
- * exactly what gets serialized by `save()` — mirrors ENGINE_SPEC.md's save
- * shape, plus a `vars` bag for general-purpose flavor bookkeeping (e.g.
- * `noticed = "eyes"`) that doesn't fit the affinity/memory/echo/keepsake
- * vocabulary but is still needed by the "which paragraph did they see"
- * pattern from NARRATIVE_DESIGN.md.
+ * exactly what gets serialized by `save()` — the engine's complete save
+ * shape, including a `vars` bag for general-purpose flavor bookkeeping
+ * (e.g. `noticed = "eyes"`) that doesn't fit the affinity/memory/echo/
+ * keepsake vocabulary but is still needed by the "which paragraph did
+ * they see" pattern the original game relies on.
  */
 export interface StoryState {
   vars: VarBag;
@@ -183,7 +183,7 @@ export interface StoryState {
   /** id -> display title, for whatever "journal" UI lists them. */
   keepsakeTitles: Record<string, string>;
   /**
-   * Ids of tap-puzzles (see NARRATIVE_DESIGN.md §8) solved so far, reported
+   * Ids of tap-puzzles solved so far, reported
    * via `GameEngine.reportPuzzleSolved()`. Exposed in scope as `puzzle.<id>`
    * (same pattern as `keepsake.<id>`) so chapters can author `@if puzzle.x`
    * callbacks — the puzzle's *narrative* effects stay in-story, the engine
@@ -209,7 +209,7 @@ export function createInitialState(initialVars: VarBag = {}): StoryState {
   };
 }
 
-/** Serializable snapshot for persistence — matches ENGINE_SPEC.md's shape.
+/** Serializable snapshot for persistence — the engine's one canonical save shape.
  *  Note: `vars`/`affinity`/.../`completedChapters` are the state *at scene
  *  entry* (before the current scene's body directives ran), not the live
  *  post-body state — see `GameEngine`'s `stateAtEntry` field for why. */

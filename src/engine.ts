@@ -331,8 +331,8 @@ export interface GameEngineOptions {
 type EventPayload<E extends EngineEventName> = Parameters<EngineListener<E>>[0];
 
 /**
- * Drives a `Story` end to end. Public API is intentionally small — per
- * GAME_DESIGN.md's "less is more" pillar, there is no generic
+ * Drives a `Story` end to end. Public API is intentionally small — a
+ * deliberate "less is more" design rule: there is no generic
  * external variable-poking method; every state change flows through an
  * authored choice or an in-story directive, so "the story remembers the
  * player" rather than "the UI reached in and changed something."
@@ -471,10 +471,10 @@ export class GameEngine {
 
   /**
    * Report that the presentation layer's `<TapPuzzle>` confirmed a correct
-   * solve for the puzzle with this id. Fixed `+1` Reading Flow, deduped —
-   * see the "Reading Flow" section of ENGINE_SPEC.md for why this doesn't
-   * take an arbitrary vars payload: puzzle *narrative* effects stay
-   * authored in-story via `@if puzzle.<id>`, not injected from outside.
+   * solve for the puzzle with this id. Fixed `+1` Reading Flow, deduped.
+   * Deliberately takes no arbitrary vars payload: puzzle *narrative*
+   * effects stay authored in-story via `@if puzzle.<id>`, not injected
+   * from outside.
    */
   reportPuzzleSolved(id: string): void {
     if (!commitPuzzleSolved(this.state, id)) return;
