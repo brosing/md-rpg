@@ -4,12 +4,6 @@ Headless runtime for interactive novels authored entirely in Markdown. Parses Ma
 
 Built for [_The Boy Who Collected Silence_](https://bellwood.mnmls.net); factored out as a standalone package so the engine can drive other Markdown-authored interactive fiction too.
 
-## Install
-
-```bash
-npm install md-rpg
-```
-
 ## Usage
 
 ```ts
