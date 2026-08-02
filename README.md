@@ -1,6 +1,6 @@
 # md-rpg
 
-Headless runtime for interactive novels authored entirely in Markdown. Parses Markdown chapters into an AST, runs them through a state machine (`GameEngine`) that handles choice gates, variables, and saves, and emits events for a presentation layer to render — no UI, audio, or platform code included.
+Headless runtime for interactive fictions authored entirely in Markdown, aim to capable of building from simple interactive fictions to text based RPG. Parses Markdown chapters into an AST, runs them through a state machine (`GameEngine`) that handles choice gates, variables, and saves, and emits events for a presentation layer to render — no UI, audio, or platform code included.
 
 Built for [_The Boy Who Collected Silence_](https://bellwood.mnmls.net); factored out as a standalone package so the engine can drive other Markdown-authored interactive fiction too.
 
@@ -67,7 +67,7 @@ Replay safety: saves serialize the state *as it was when the reader entered the 
 
 ## How to use this package
 
-As shipped, `md-rpg` is a strong fit for anything closer to a **visual novel / branching-dialogue game** than a stat-heavy RPG: relationship sims (`affinity.*` is a ready-made NPC-feelings tracker), memory-driven narratives (`memory.*`, `echo.*` for callback dialogue), collectible/journal mechanics (`keepsake.*`), or any story-first mobile/web app that needs to ship as static, offline-first content.
+As shipped, currently `md-rpg` is a strong fit for anything closer to a **visual novel / branching-dialogue game** than a stat-heavy RPG: relationship sims (`affinity.*` is a ready-made NPC-feelings tracker), memory-driven narratives (`memory.*`, `echo.*` for callback dialogue), collectible/journal mechanics (`keepsake.*`), or any story-first mobile/web app that needs to ship as static, offline-first content.
 
 Typical integration:
 
